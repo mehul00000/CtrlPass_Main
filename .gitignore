@@ -26,8 +26,9 @@ yarn-error.log*
 .env.*
 !.env.example
 
-# clerk local state
+# clerk & netlify local state
 .clerk/
+.netlify/
 
 # typescript
 *.tsbuildinfo
