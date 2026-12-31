@@ -63,7 +63,7 @@ export default function CategoryGrid() {
                     <Icon className="h-5 w-5" />
                   </span>
                   <span className="rounded-full bg-ink/70 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-neutral-200 backdrop-blur-sm">
-                    {cat.count} live
+                    {cat.count} {cat.count === 1 ? "project" : "projects"}
                   </span>
                 </div>
                 <div>

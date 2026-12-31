@@ -20,6 +20,9 @@ export const list = query({
         (s) => s.categoryId === cat._id && s.status === "active",
       ).length,
       projectCount: projects.filter(
+        (p) => p.categoryId === cat._id && p.status !== "cancelled",
+      ).length,
+      openProjectCount: projects.filter(
         (p) => p.categoryId === cat._id && p.status === "open",
       ).length,
     }));

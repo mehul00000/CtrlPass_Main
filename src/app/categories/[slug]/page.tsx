@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { api } from "@convex/_generated/api";
 import { MARKETPLACE_CATEGORIES } from "@/data/marketplace";
 import { useSafeQuery } from "@/lib/backend";
 import { formatCurrency } from "@/lib/config";
-import { Badge } from "@/components/ui/Badge";
+import { StatusBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 export default function CategoryDetailPage() {
@@ -23,7 +23,7 @@ export default function CategoryDetailPage() {
   );
   const projects = useSafeQuery<any[]>(
     api.projects.list,
-    liveCat?._id ? { categoryId: liveCat._id } : "skip",
+    liveCat?._id ? { categoryId: liveCat._id, status: "all" } : "skip",
   );
 
   return (
@@ -88,7 +88,7 @@ export default function CategoryDetailPage() {
           <section>
             <div className="mb-6 flex items-center justify-between">
               <h2 className="font-display text-2xl font-bold text-white">
-                Open Projects
+                Projects ({projects?.length ?? 0})
               </h2>
               <Link
                 href="/client/projects/new"
@@ -99,28 +99,53 @@ export default function CategoryDetailPage() {
             </div>
             {projects && projects.length > 0 ? (
               <div className="space-y-4">
-                {projects.map((p) => (
-                  <Link
-                    key={p._id}
-                    href={`/projects/${p.slug}`}
-                    className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-panel p-6 hover:border-accent-soft/40 sm:flex-row sm:items-center"
-                  >
-                    <div>
-                      <Badge variant="neutral">{p.budgetType}</Badge>
-                      <h3 className="mt-2 font-display text-xl font-bold text-white">
-                        {p.title}
-                      </h3>
+                {projects.map((p) => {
+                  const liveUrl = p.attachments?.find((a: any) => a.url)?.url;
+                  return (
+                    <div
+                      key={p._id}
+                      className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-panel p-6 transition-colors hover:border-accent-soft/40 sm:flex-row sm:items-center"
+                    >
+                      <div className="max-w-2xl">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <StatusBadge status={p.status} />
+                          <span className="rounded-full bg-white/5 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-neutral-300">
+                            {p.budgetType}
+                          </span>
+                        </div>
+                        <Link
+                          href={`/projects/${p.slug}`}
+                          className="mt-2 block font-display text-xl font-bold text-white hover:text-accent-soft"
+                        >
+                          {p.title}
+                        </Link>
+                        <p className="mt-1.5 text-sm text-neutral-400">
+                          {p.description}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                        <div className="font-display text-xl font-bold text-white">
+                          {formatCurrency(p.budgetMin)} – {formatCurrency(p.budgetMax)}
+                        </div>
+                        {liveUrl && (
+                          <a
+                            href={liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
+                          >
+                            Open Site <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                      </div>
                     </div>
-                    <div className="font-display text-xl font-bold text-white">
-                      {formatCurrency(p.budgetMin)} – {formatCurrency(p.budgetMax)}
-                    </div>
-                  </Link>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <EmptyState
-                title="No open projects in this category"
-                description="Post the first brief and receive proposals from vetted talent."
+                title="No projects in this category yet"
+                description="Post the first brief or launch a project in this category."
               />
             )}
           </section>
